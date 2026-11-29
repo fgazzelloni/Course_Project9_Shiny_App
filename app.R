@@ -3,6 +3,7 @@ library(shiny)
 library(shinycssloaders)
 library(shinythemes)
 library(ggplot2)
+library(maps)
 
 source("data-preparation.R", local = TRUE)
 estimates <- read_pathogen_estimates("data/pathogens.RData")
