@@ -131,7 +131,15 @@ server <- function(input, output, session) {
     keep <- estimates$location_id == values$location & estimates$measure_name == measure &
       estimates$display_metric == values$metric &
       estimates$infectious_syndrome %in% values$syndromes
-    estimates[keep, , drop = FALSE]
+    data <- estimates[keep, , drop = FALSE]
+    is_rate <- values$metric == "rate"
+    if (is_rate) {
+      # The source stores rates per person. Convert the estimate and interval together.
+      rate_columns <- c("val", "lower", "upper")
+      data[rate_columns] <- lapply(data[rate_columns], function(value) value * 100000)
+    }
+    data$unit <- rep(if (is_rate) "per 100,000 population" else "all-age count", nrow(data))
+    data
   })
 
   output$mapplotFinder <- renderPlot({
